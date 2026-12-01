@@ -587,18 +587,20 @@ def render():
              rng=rng, alpha=0.26, spread=0.55)
 
     # ---- ears, hung in front of the cheeks
-    for em, (ecx, amb_e, rim_e) in ((ear_r, (0.762, 0.19, 0.24)),
-                                    (ear_l, (0.246, 0.23, 0.20))):
+    for em, (ecx, amb_e, rim_e) in ((ear_r, (0.772, 0.50, 0.0)),
+                                    (ear_l, (0.236, 0.54, 0.0))):
         # each ear drops a shadow onto the skull beside it
-        cast = np.clip(blur(np.roll(np.roll(em, int(us(0.012)), axis=0),
-                                    int(us(0.010)), axis=1), us(0.022)) - em, 0, 1)
-        mul_shadow(hc, cast * head, (0.60, 0.44, 0.34), 0.80)
-        # fade the top of the ear into the fur of the crown
-        join = smoothstep(u(0.292), u(0.388), YY)
-        em_a = blur(em, us(0.0035)) * join
-        ecol = shade(em, EAR, sigma=us(0.050), amb=amb_e, dif=0.94,
-                     shadow_col=EAR_DK, rim=rim_e)
+        cast = np.clip(blur(np.roll(np.roll(em, int(us(0.014)), axis=0),
+                                    int(us(0.011)), axis=1), us(0.024)) - em, 0, 1)
+        mul_shadow(hc, cast * head, (0.56, 0.40, 0.30), 0.95)
+        # opaque, with just a soft top edge; the fur pass blends the join
+        em_a = blur(em, us(0.0035)) * smoothstep(u(0.286), u(0.312), YY)
+        ecol = shade(em, EAR, sigma=us(0.050), amb=amb_e, dif=0.46,
+                     shadow_col=EAR_DK, rim=rim_e, hot=0.10, fill=0.05)
         paint(hc, em_a, ecol)
+        # the crown overhangs the root of the ear, so the top sits in shade
+        root = (1.0 - smoothstep(u(0.300), u(0.430), YY)) * em_a
+        mul_shadow(hc, root, (0.64, 0.48, 0.36), 0.30)
         fur_pass(hc, (em_a > 0.55).astype(np.float32), (u(ecx), u(0.10)),
                  6500, us(0.024), us(0.0030), rng=rng, alpha=0.26, spread=0.24)
         # crown fur combed down over the join, to hide the seam
@@ -640,7 +642,7 @@ def render():
     edge = ((inner > 0.90) & (inner < 0.995)).astype(np.float32)
     edge = edge * (1.0 - smoothstep(u(0.555), u(0.655), YY))
     fur_pass(hc, edge, (u(0.50), u(0.44)), 5500, us(0.020), us(0.0023),
-             rng=rng, alpha=0.34, spread=0.26, light=0.05, dark=0.30,
+             rng=rng, alpha=0.28, spread=0.26, light=0.05, dark=0.30,
              bias=0.95, alpha_out=tuft_a)
 
     # the strokes were painted over a transparent (black) layer, so the layer
